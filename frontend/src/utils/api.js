@@ -1,7 +1,8 @@
 /**
  * API client for video downloader backend
  */
-const API_BASE = `${import.meta.env.VITE_API_URL || ''}/api`;
+const API_BASE = `${(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')}/api`;
+
 
 class ApiError extends Error {
   constructor(message, status, data) {
@@ -15,13 +16,13 @@ class ApiError extends Error {
 async function request(endpoint, options = {}) {
   const url = `${API_BASE}${endpoint}`;
   
-  const config = {
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-    ...options,
-  };
+const config = {
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  },
+};
 
   if (options.body && typeof options.body === 'object') {
     config.body = JSON.stringify(options.body);
