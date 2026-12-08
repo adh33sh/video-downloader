@@ -16,7 +16,7 @@ export function useDownload() {
     isDownloading: false,
     downloadError: '',
     downloadProgress: 0,
-    downloadUrl: null,
+    downloadUrl: api.getDownloadUrl(data.data.jobId),
     fileName: null,
     fileSize: null,
   });
@@ -105,7 +105,7 @@ export function useDownload() {
   // Automatically trigger browser download without navigating away
   if (status.downloadUrl) {
     const link = document.createElement('a');
-    link.href = status.downloadUrl;
+    link.href =  api.getDownloadUrl(jobId);
     link.style.display = 'none';
     document.body.appendChild(link);
     link.click();
