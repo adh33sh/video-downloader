@@ -16,7 +16,7 @@ export function useDownload() {
     isDownloading: false,
     downloadError: '',
     downloadProgress: 0,
-    downloadUrl: api.getDownloadUrl(data.data.jobId),
+    downloadUrl: null,
     fileName: null,
     fileSize: null,
   });
@@ -77,7 +77,7 @@ export function useDownload() {
       if (data.success) {
         setState(prev => ({ 
           ...prev, jobId: data.data.jobId, fileName: data.data.fileName,
-          fileSize: data.data.fileSize, downloadUrl: data.data.downloadUrl,
+          fileSize: data.data.fileSize, downloadUrl: api.getDownloadUrl(data.data.jobId),
         }));
         pollStatus(data.data.jobId);
       } else {
