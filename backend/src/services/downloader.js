@@ -99,7 +99,12 @@ class DownloaderService {
 
   buildFormatString(format, maxHeight, audioOnly) {
     if (audioOnly) return 'bestaudio[ext=m4a]/bestaudio/best';
-    if (format.includes('best')) return 'bestvideo[height<=' + maxHeight + '][ext=mp4]+bestaudio[ext=m4a]/best[height<=' + maxHeight + '][ext=mp4]/best';
+    if (format.includes('best')) {
+      const h = '[height<=' + maxHeight + ']';
+      return 'bestvideo' + h + '[vcodec^=avc1]+bestaudio[acodec^=mp4a]' +
+        '/best' + h + '[vcodec^=avc1][acodec^=mp4a]' +
+        '/best' + h + '[ext=mp4]/best';
+    }
     return format;
   }
 
