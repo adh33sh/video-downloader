@@ -97,7 +97,7 @@ function App() {
       <main className="shell">
         <header className="hero">
           <h1 className="title">JanviKoFuljhadi</h1>
-          <p className="lede">Paste a link and save the video.</p>
+          <p className="lede">Paste an Instagram Reel link and save the video.</p>
         </header>
 
         <section className="panel">
@@ -109,9 +109,9 @@ function App() {
             disabled={isDownloading}
             canSubmit={!!canDownload}
             label={isDownloading ? 'Working…' : 'Download'}
-            placeholder="youtube.com/… or instagram.com/reel/…"
+            placeholder="instagram.com/reel/…"
           />
-          <p className="hint">Works with YouTube, Shorts and Instagram Reels.</p>
+          <p className="hint">Public Instagram Reels only.</p>
         </section>
 
         <StatusDisplay
