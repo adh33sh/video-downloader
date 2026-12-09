@@ -64,6 +64,7 @@ class DownloaderService {
     const outputTemplate = path.join(this.downloadDir, jobId + '.%(ext)s');
     const args = [
       '-f', this.buildFormatString(format, maxHeight, audioOnly),
+      '-S', 'vcodec:h264,res,acodec:m4a',
       '-o', outputTemplate,
       '--no-warnings',
       '--merge-output-format', 'mp4',
@@ -111,11 +112,12 @@ class DownloaderService {
       console.log('Video codec:', codec, pixFmt);
       if (codec === 'h264' && pixFmt === 'yuv420p') return filePath;
 
+      console.log('Converting to H.264 for iPhone compatibility...');
       const out = filePath.replace(/\.[^.]+$/, '') + '.ios.mp4';
       await new Promise((resolve, reject) => {
         const ff = spawn('ffmpeg', [
           '-y', '-i', filePath,
-          '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23',
+          '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '26',
           '-pix_fmt', 'yuv420p', '-c:a', 'aac',
           '-movflags', '+faststart', out
         ]);
@@ -123,6 +125,7 @@ class DownloaderService {
         ff.on('error', reject);
       });
       fs.unlinkSync(filePath);
+      console.log('Conversion finished');
       return out;
     } catch (err) {
       console.error('Compatibility step skipped:', err.message);
@@ -134,9 +137,7 @@ class DownloaderService {
     if (audioOnly) return 'bestaudio[ext=m4a]/bestaudio/best';
     if (format.includes('best')) {
       const h = '[height<=' + maxHeight + ']';
-      return 'bestvideo' + h + '[vcodec^=avc1]+bestaudio[acodec^=mp4a]' +
-        '/best' + h + '[vcodec^=avc1][acodec^=mp4a]' +
-        '/best' + h + '[ext=mp4]/best';
+      return 'bv*' + h + '+ba/b' + h + '/bv*+ba/b';
     }
     return format;
   }
