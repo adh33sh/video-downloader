@@ -65,7 +65,8 @@ class DownloaderService {
     const args = [
       '-f', this.buildFormatString(format, maxHeight, audioOnly),
       '-o', outputTemplate,
-      '--no-warnings',
+      '--no-warnings',      '--merge-output-format', 'mp4',
+      '--postprocessor-args', 'ffmpeg:-movflags +faststart',
       '--newline',
       '--progress-template', 'download:%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s',
       '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
