@@ -34,8 +34,6 @@ const config = {
   
   // Supported domains
   supportedDomains: [
-    'youtube.com',
-    'youtu.be',
     'instagram.com',
     'www.instagram.com',
   ],
