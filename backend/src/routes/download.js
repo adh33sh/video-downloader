@@ -22,7 +22,7 @@ router.get('/info', async (req, res) => {
     }
 
     if (!isValidUrl(url)) {
-      return res.status(400).json(createResponse(false, null, 'Unsupported URL. Only YouTube and Instagram are supported.'));
+      return res.status(400).json(createResponse(false, null, 'Unsupported link. Only Instagram Reels are supported.'));
     }
 
     const info = await downloaderService.getVideoInfo(url);
@@ -46,7 +46,7 @@ router.post('/', async (req, res) => {
     }
 
     if (!isValidUrl(url)) {
-      return res.status(400).json(createResponse(false, null, 'Unsupported URL. Only YouTube and Instagram are supported.'));
+      return res.status(400).json(createResponse(false, null, 'Unsupported link. Only Instagram Reels are supported.'));
     }
 
     const result = await downloaderService.downloadVideo(url, { format, maxHeight, audioOnly });
