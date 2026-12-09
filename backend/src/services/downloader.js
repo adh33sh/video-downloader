@@ -1,7 +1,7 @@
 /**
  * Video downloader service using yt-dlp
  */
-import { spawn } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import config from '../config/index.js';
@@ -19,7 +19,7 @@ class DownloaderService {
   async getVideoInfo(url) {
     return new Promise((resolve, reject) => {
       const args = [
-        '--dump-json', '--no-download', '--no-warnings',  '--js-runtimes', 'node',
+        '--dump-json', '--no-download', '--no-warnings', '--js-runtimes', 'node',
         '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         '--referer', 'https://www.youtube.com/',
         '--add-header', 'Accept-Language:en-US,en;q=0.9',
@@ -65,8 +65,10 @@ class DownloaderService {
     const args = [
       '-f', this.buildFormatString(format, maxHeight, audioOnly),
       '-o', outputTemplate,
-      '--no-warnings',      '--merge-output-format', 'mp4',
-      '--postprocessor-args', 'ffmpeg:-movflags +faststart', '--js-runtimes', 'node',
+      '--no-warnings',
+      '--merge-output-format', 'mp4',
+      '--postprocessor-args', 'ffmpeg:-movflags +faststart',
+      '--js-runtimes', 'node',
       '--newline',
       '--progress-template', 'download:%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s',
       '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -89,13 +91,43 @@ class DownloaderService {
         if (code !== 0) { info.status = 'failed'; info.error = stderr || 'Download failed'; this.activeDownloads.delete(jobId); reject(new Error(info.error)); return; }
         const files = fs.readdirSync(this.downloadDir).filter(f => f.startsWith(jobId)).map(f => path.join(this.downloadDir, f));
         if (files.length === 0) { info.status = 'failed'; info.error = 'File not found after download'; this.activeDownloads.delete(jobId); reject(new Error('Downloaded file not found')); return; }
-        const filePath = files[0]; const stats = fs.statSync(filePath);
+        const filePath = await this.ensureCompatible(files[0]); const stats = fs.statSync(filePath);
         info.status = 'completed'; info.filePath = filePath; info.fileName = path.basename(filePath); info.fileSize = stats.size; info.completedAt = Date.now();
         resolve({ jobId, fileName: info.fileName, filePath: info.filePath, fileSize: info.fileSize, downloadUrl: '/api/download/file/' + jobId });
         setTimeout(() => this.cleanupJob(jobId), 10 * 60 * 1000);
       });
       child.on('error', (err) => { const info = this.activeDownloads.get(jobId); info.status = 'failed'; info.error = err.message; this.activeDownloads.delete(jobId); reject(new Error('Download process error: ' + err.message)); });
     });
+  }
+
+  async ensureCompatible(filePath) {
+    try {
+      const probe = spawnSync('ffprobe', [
+        '-v', 'error', '-select_streams', 'v:0',
+        '-show_entries', 'stream=codec_name,pix_fmt',
+        '-of', 'csv=p=0', filePath
+      ], { encoding: 'utf8' });
+      const [codec, pixFmt] = (probe.stdout || '').trim().split(',');
+      console.log('Video codec:', codec, pixFmt);
+      if (codec === 'h264' && pixFmt === 'yuv420p') return filePath;
+
+      const out = filePath.replace(/\.[^.]+$/, '') + '.ios.mp4';
+      await new Promise((resolve, reject) => {
+        const ff = spawn('ffmpeg', [
+          '-y', '-i', filePath,
+          '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23',
+          '-pix_fmt', 'yuv420p', '-c:a', 'aac',
+          '-movflags', '+faststart', out
+        ]);
+        ff.on('close', (c) => (c === 0 ? resolve() : reject(new Error('ffmpeg exit ' + c))));
+        ff.on('error', reject);
+      });
+      fs.unlinkSync(filePath);
+      return out;
+    } catch (err) {
+      console.error('Compatibility step skipped:', err.message);
+      return filePath;
+    }
   }
 
   buildFormatString(format, maxHeight, audioOnly) {
