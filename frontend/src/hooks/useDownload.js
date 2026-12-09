@@ -29,7 +29,7 @@ export function useDownload() {
       const supportedDomains = [
         'youtube.com', 'youtu.be', 'instagram.com', 'www.instagram.com',
       ];
-      return supportedDomains.some(domain => 
+      return supportedDomains.some(domain =>
         parsed.hostname === domain || parsed.hostname.endsWith(`.${domain}`)
       );
     } catch {
@@ -44,7 +44,7 @@ export function useDownload() {
     }
 
     setState(prev => ({ ...prev, isLoadingInfo: true, infoError: '', videoInfo: null }));
-    
+
     try {
       const data = await api.getVideoInfo(url);
       if (data.success) {
@@ -59,7 +59,7 @@ export function useDownload() {
 
   const startDownload = useCallback(async (options = {}) => {
     const { url } = state;
-    
+
     if (!url || !validateUrl(url)) {
       setState(prev => ({ ...prev, downloadError: 'Please enter a valid URL' }));
       return;
@@ -67,7 +67,7 @@ export function useDownload() {
 
     if (state.isDownloading) return;
 
-    setState(prev => ({ 
+    setState(prev => ({
       ...prev, isDownloading: true, downloadError: '', downloadProgress: 0,
       jobId: null, downloadStatus: null, downloadUrl: null, fileName: null, fileSize: null,
     }));
@@ -75,7 +75,7 @@ export function useDownload() {
     try {
       const data = await api.startDownload({ url, ...options });
       if (data.success) {
-        setState(prev => ({ 
+        setState(prev => ({
           ...prev, jobId: data.data.jobId, fileName: data.data.fileName,
           fileSize: data.data.fileSize, downloadUrl: api.getDownloadUrl(data.data.jobId),
         }));
@@ -98,19 +98,9 @@ export function useDownload() {
           const status = data.data;
           setState(prev => ({ ...prev, downloadStatus: status, downloadProgress: status.progress || 0 }));
 
-        if (status.status === 'completed') {
-  clearInterval(pollingIntervalRef.current);
-  setState(prev => ({ ...prev, isDownloading: false, downloadProgress: 100 }));
-
-  // Automatically trigger browser download without navigating away
-  if (status.downloadUrl) {
-    const link = document.createElement('a');
-    link.href =  api.getDownloadUrl(jobId);
-    link.style.display = 'none';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  }
+          if (status.status === 'completed') {
+            clearInterval(pollingIntervalRef.current);
+            setState(prev => ({ ...prev, isDownloading: false, downloadProgress: 100 }));
           } else if (status.status === 'failed') {
             clearInterval(pollingIntervalRef.current);
             setState(prev => ({ ...prev, isDownloading: false, downloadError: status.error || 'Download failed' }));
