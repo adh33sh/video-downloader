@@ -1,17 +1,7 @@
 import { useDownload } from './hooks/useDownload';
 import { UrlInput } from './components/UrlInput';
 import { StatusDisplay } from './components/StatusDisplay';
-
-// l = left position (%), s = size (px), t = fall time (s), d = start offset (s)
-const PETALS = [
-  { l: 4, s: 12, t: 17, d: -3 },  { l: 11, s: 16, t: 21, d: -12 },
-  { l: 19, s: 11, t: 15, d: -7 }, { l: 27, s: 14, t: 19, d: -16 },
-  { l: 35, s: 18, t: 23, d: -5 }, { l: 43, s: 12, t: 16, d: -10 },
-  { l: 51, s: 15, t: 20, d: -2 }, { l: 59, s: 11, t: 18, d: -14 },
-  { l: 67, s: 17, t: 22, d: -8 }, { l: 74, s: 13, t: 16, d: -18 },
-  { l: 82, s: 16, t: 20, d: -4 }, { l: 89, s: 12, t: 17, d: -11 },
-  { l: 95, s: 15, t: 21, d: -6 }, { l: 31, s: 10, t: 14, d: -9 },
-];
+import { Petals } from './components/Petals';
 
 // Blossom positions along the branch: x, y, size, rotation
 const BLOSSOMS = [
@@ -83,15 +73,7 @@ function App() {
 
   return (
     <div className="page">
-      <div className="petals" aria-hidden="true">
-        {PETALS.map((p, i) => (
-          <span
-            key={i}
-            className="petal"
-            style={{ '--l': p.l, '--s': `${p.s}px`, '--t': `${p.t}s`, '--d': `${p.d}s` }}
-          />
-        ))}
-      </div>
+      <Petals />
       <Branch />
 
       <main className="shell">
