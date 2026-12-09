@@ -2,6 +2,7 @@ import { useDownload } from './hooks/useDownload';
 import { UrlInput } from './components/UrlInput';
 import { StatusDisplay } from './components/StatusDisplay';
 import { Petals } from './components/Petals';
+import { PhotoPanel } from './components/PhotoPanel';
 
 // Blossom positions along the branch: x, y, size, rotation
 const BLOSSOMS = [
@@ -82,7 +83,7 @@ function App() {
           <p className="lede">Paste an Instagram Reel link and save the video.</p>
         </header>
 
-        <section className="panel">
+        <PhotoPanel>
           <UrlInput
             url={url}
             onChange={handleUrlChange}
@@ -94,7 +95,7 @@ function App() {
             placeholder="instagram.com/reel/…"
           />
           <p className="hint">Public Instagram Reels only.</p>
-        </section>
+        </PhotoPanel>
 
         <StatusDisplay
           status={downloadStatus?.status}
