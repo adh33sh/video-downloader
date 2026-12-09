@@ -21,7 +21,7 @@ export function isValidUrl(urlString) {
 }
 
 /**
- * Extracts the video ID from various URL formats
+ * Extracts the video ID from an Instagram URL
  * @param {string} urlString - The URL to extract ID from
  * @returns {string|null} - The video ID or null
  */
@@ -29,15 +29,6 @@ export function extractVideoId(urlString) {
   try {
     const url = new URL(urlString);
     
-    // YouTube
-    if (url.hostname.includes('youtube.com')) {
-      return url.searchParams.get('v');
-    }
-    if (url.hostname === 'youtu.be') {
-      return url.pathname.slice(1);
-    }
-    
-    // Instagram
     if (url.hostname.includes('instagram.com')) {
       const match = url.pathname.match(/\/(reel|p|tv)\/([^/?]+)/);
       return match ? match[2] : null;
