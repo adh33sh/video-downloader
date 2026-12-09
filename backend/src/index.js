@@ -13,6 +13,9 @@ import { createResponse } from './utils/helpers.js';
 
 const app = express();
 
+// Trust Render's proxy so rate limiting sees each visitor's real IP
+app.set('trust proxy', 1);
+
 // Security middleware
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
