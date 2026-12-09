@@ -6,9 +6,9 @@ import { useEffect, useRef, useState } from 'react';
 
 // pos = which part of the photo stays in view (x% y%) when the box crops it
 const PHOTOS = [
-  { src: '/nails/nails-1.jpg', pos: '50% 40%' },
-  { src: '/nails/nails-2.jpg', pos: '50% 45%' },
-  { src: '/nails/nails-3.jpg', pos: '30% 45%' },
+  { src: '/nails/f183299f-a25b-4713-b956-4f06cd112525.JPG', pos: '50% 47%' },
+  { src: '/nails/02072e18-fe66-4d77-af0e-c3538d325692.JPG', pos: '50% 42%' },
+  { src: '/nails/baa59a3f-2d2d-4539-aeae-194c7cbe7ef6.JPG', pos: '50% 35%' },
 ];
 const EVERY = 5000;
 
