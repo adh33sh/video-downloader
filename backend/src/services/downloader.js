@@ -19,9 +19,9 @@ class DownloaderService {
   async getVideoInfo(url) {
     return new Promise((resolve, reject) => {
       const args = [
-        '--dump-json', '--no-download', '--no-warnings', '--js-runtimes', 'node',
+        '--dump-json', '--no-download', '--no-warnings',
         '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        '--referer', 'https://www.youtube.com/',
+        '--referer', 'https://www.instagram.com/',
         '--add-header', 'Accept-Language:en-US,en;q=0.9',
         url
       ];
@@ -69,11 +69,10 @@ class DownloaderService {
       '--no-warnings',
       '--merge-output-format', 'mp4',
       '--postprocessor-args', 'ffmpeg:-movflags +faststart',
-      '--js-runtimes', 'node',
       '--newline',
       '--progress-template', 'download:%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s',
       '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-      '--referer', 'https://www.youtube.com/',
+      '--referer', 'https://www.instagram.com/',
       '--add-header', 'Accept-Language:en-US,en;q=0.9',
       '--extractor-retries', '3',
       '--fragment-retries', '3',
